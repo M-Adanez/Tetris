@@ -10,14 +10,15 @@ PATH_MODELO.mkdir(exist_ok=True)
 PATH_DATA.mkdir(exist_ok=True)
 
 SEED = random.randint(0, 2**32 - 1)
-PORCENTAJE_GUARDADO=1
-PARTIDAS=2
+PORCENTAJE_GUARDADO=0.2
+PARTIDAS=1
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 env=gym.make("ALE/Tetris-v5",render_mode="rgb_array",obs_type="ram",repeat_action_probability=0.0)
 
 # state,_=env.reset(seed=SEED)
-modo=Modo.RED
+
+modo=Modo.EXPERTO
 
 modelo=Red(input_dim=128,output_dim=5).to(device)
 states,actions=cargar_datos(modelo,device)
@@ -29,9 +30,8 @@ if modo==Modo.EXPERTO:
     for p in range(PARTIDAS):
 
         state, _ = env.reset()
-        
 
-        for _ in range(2000):#100 acciones por partida
+        for _ in range(1000):#100 acciones por partida
             dibujar_frame(iniciar_ventana(), env.render())
             action=jugar()
 
@@ -51,18 +51,13 @@ if modo==Modo.EXPERTO:
     print("DATOS GUARDADOS")
 
 if modo==Modo.RED:
-    if ENTRENAR:=False:
-        modelo=entrenar_modelo(modelo,states,actions,device)
-        guardar_datos(modelo=modelo)
-    else:
-        cargar_datos(modelo,device)
+    modelo=entrenar_modelo(modelo,states,actions,device)
+    guardar_datos(modelo=modelo)
     movimientos = [0, 0, 0, 0, 0]
-    for p in range(PARTIDAS:=1):
+    for p in range(PARTIDAS):
         state, _ = env.reset()
-        done=False
-        while not done:
+        for _ in range(1000):#100 acciones por partida
             modelo.eval()
-            
             with torch.no_grad():
                 st=state.astype(np.float32)/255
                 x = torch.from_numpy(st).unsqueeze(0).to(device)
@@ -72,14 +67,8 @@ if modo==Modo.RED:
             dibujar_frame(iniciar_ventana(), env.render())
             
             state, reward, terminated, truncated, info = env.step(accion_red)
-            done=terminated or truncated
-
-            
-            print("RAM:", state)
-            print("Acción:", accion_red)
-            print("Predicción:", modelo(x).cpu().detach().numpy())
-
-
+            if terminated or truncated:
+                break
             clock.tick(5) #SIN ESTO VA A TODA LECHE
         print(f"Partida {p + 1} | Acciones IA [NADA, ROT, DER, IZQ, ABAJO]: {movimientos}")
         
