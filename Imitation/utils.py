@@ -89,6 +89,7 @@ def cargar_datos(modelo,device,path_modelo: Path = PATH_MODELO / "modelo.pth", p
     if path_modelo.exists():
         modelo.load_state_dict(torch.load(path_modelo, map_location=device, weights_only=True))
 
+    print(path_datos)
     if path_datos.exists():
         datos = np.load(path_datos)
         states = list(datos["states"])
@@ -118,8 +119,8 @@ def entrenar_modelo(modelo,states,actions,device):
     criterion = nn.CrossEntropyLoss(weight=class_weights)
 
     modelo.train()
-    epochs = 70
-    batch_size = 128
+    epochs = 300#70
+    batch_size = 256
 
     for epoch in range(epochs):
         perm = torch.randperm(len(X), device=device) #orden aleatorio para mezlcar
