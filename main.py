@@ -18,7 +18,7 @@ env=gym.make("ALE/Tetris-v5",render_mode="rgb_array",obs_type="ram",repeat_actio
 
 # state,_=env.reset(seed=SEED)
 
-modo=Modo.RED
+modo=Modo.EXPERTO
 
 modelo=Red(input_dim=128,output_dim=5).to(device)
 states,actions=cargar_datos(modelo,device)
