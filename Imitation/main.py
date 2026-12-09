@@ -10,8 +10,8 @@ PATH_MODELO.mkdir(exist_ok=True)
 PATH_DATA.mkdir(exist_ok=True)
 
 SEED = random.randint(0, 2**32 - 1)
-PORCENTAJE_GUARDADO=0.2
-PARTIDAS=1
+PORCENTAJE_GUARDADO=1
+PARTIDAS=3
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 env=gym.make("ALE/Tetris-v5",render_mode="rgb_array",obs_type="ram",repeat_action_probability=0.0)
@@ -21,7 +21,7 @@ env=gym.make("ALE/Tetris-v5",render_mode="rgb_array",obs_type="ram",repeat_actio
 modo=Modo.EXPERTO
 
 modelo=Red(input_dim=128,output_dim=5).to(device)
-states,actions=cargar_datos(modelo,device)
+states,actions=cargar_datos(modelo,device,path_datos=Path("Imitation")/"Data"/"data.npz")
 
 clock = pygame.time.Clock()
 if modo==Modo.EXPERTO:
@@ -51,10 +51,13 @@ if modo==Modo.EXPERTO:
     print("DATOS GUARDADOS")
 
 if modo==Modo.RED:
-    modelo=entrenar_modelo(modelo,states,actions,device)
-    guardar_datos(modelo=modelo)
+    if ENTRENAR_MODELO:=True:
+        modelo=entrenar_modelo(modelo,states,actions,device)
+        guardar_datos(modelo)
+    else:
+        cargar_datos(modelo,device)
     movimientos = [0, 0, 0, 0, 0]
-    for p in range(PARTIDAS):
+    for p in range(1):
         state, _ = env.reset()
         for _ in range(1000):#100 acciones por partida
             modelo.eval()
