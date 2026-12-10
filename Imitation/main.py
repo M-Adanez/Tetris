@@ -63,9 +63,14 @@ if modo==Modo.RED:
         for _ in range(2000):#100 acciones por partida
             modelo.eval()
             with torch.no_grad():
-                st=state.astype(np.float32)/255
-                x = torch.from_numpy(st).unsqueeze(0).to(device)
-                accion_red = int(torch.argmax(modelo(x), dim=-1).item())
+                board = torch.tensor(state["board"], dtype=torch.float32, device=device).unsqueeze(0)
+                piece = torch.tensor(state["piece"], dtype=torch.float32, device=device).unsqueeze(0)
+                current = torch.tensor(state["current"], dtype=torch.float32, device=device).unsqueeze(0)
+                next_p = torch.tensor(state["next"], dtype=torch.float32, device=device).unsqueeze(0)
+                features = torch.tensor(state["features"], dtype=torch.float32, device=device).unsqueeze(0)
+
+                probs = modelo(board, piece, current, next_p, features)
+                accion_red = int(torch.argmax(modelo(probs), dim=-1).item())
                 movimientos[accion_red] += 1
 
             dibujar_frame(iniciar_ventana(), env.render())
