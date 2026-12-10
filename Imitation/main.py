@@ -52,25 +52,26 @@ if modo==Modo.EXPERTO:
     print("DATOS GUARDADOS")
 
 if modo==Modo.RED:
-    if ENTRENAR_MODELO:=True:
+    env.metadata["render_fps"]=200
+    if ENTRENAR_MODELO:=False:
         modelo=entrenar_modelo(modelo,states,actions,device)
         guardar_datos(modelo)
     else:
         cargar_datos(modelo,device)
-    movimientos = [0, 0, 0, 0, 0]
+    movimientos = [0, 0, 0, 0, 0, 0, 0]
     for p in range(1):
         state, _ = env.reset()
         for _ in range(2000):#100 acciones por partida
             modelo.eval()
             with torch.no_grad():
-                board = torch.tensor(state["board"], dtype=torch.float32, device=device).unsqueeze(0)
-                piece = torch.tensor(state["piece"], dtype=torch.float32, device=device).unsqueeze(0)
+                board = torch.tensor(state["board"], dtype=torch.float32, device=device).unsqueeze(0).unsqueeze(0)
+                piece = torch.tensor(state["piece"], dtype=torch.float32, device=device).unsqueeze(0).unsqueeze(0)
                 current = torch.tensor(state["current"], dtype=torch.float32, device=device).unsqueeze(0)
                 next_p = torch.tensor(state["next"], dtype=torch.float32, device=device).unsqueeze(0)
                 features = torch.tensor(state["features"], dtype=torch.float32, device=device).unsqueeze(0)
 
                 probs = modelo(board, piece, current, next_p, features)
-                accion_red = int(torch.argmax(modelo(probs), dim=-1).item())
+                accion_red = int(torch.argmax(probs, dim=-1).item())
                 movimientos[accion_red] += 1
 
             # dibujar_frame(iniciar_ventana(), env.render())
@@ -78,7 +79,7 @@ if modo==Modo.RED:
             state, reward, terminated, truncated, info = env.step(accion_red)
             if terminated or truncated:
                 break
-            clock.tick(5) #SIN ESTO VA A TODA LECHE
+            # clock.tick(5) #SIN ESTO VA A TODA LECHE
         print(f"Partida {p + 1} | Acciones IA [NADA, ROT, DER, IZQ, ABAJO]: {movimientos}")
         
 

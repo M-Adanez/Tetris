@@ -68,6 +68,7 @@ class Red2(nn.Module):
         # piece_c=self.convolucional(piece)
         # imagenes = torch.cat([board, piece], dim=1)
         imagenes = self.convolucional(torch.cat([board, piece], dim=1))
+        
 
         # print(imagenes.shape)
         features_lineales = torch.cat([current,next_p.reshape(next_p.size(0), -1), features], dim=-1)
