@@ -3,6 +3,8 @@ import ale_py
 import random
 from utils import *
 
+from tetris_env import TetrisEnv
+
 gym.register_envs(ale_py)
 
 BASE.mkdir(exist_ok=True)
@@ -14,13 +16,13 @@ PORCENTAJE_GUARDADO=1
 PARTIDAS=3
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-env=gym.make("ALE/Tetris-v5",render_mode="rgb_array",obs_type="ram",repeat_action_probability=0.0)
+env=TetrisEnv(render_mode="human")
 
 # state,_=env.reset(seed=SEED)
 
-modo=Modo.EXPERTO
+modo=Modo.RED
 
-modelo=Red(input_dim=128,output_dim=5).to(device)
+modelo=Red2().to(device)
 states,actions=cargar_datos(modelo,device,path_datos=Path("Imitation")/"Data"/"data.npz")
 
 clock = pygame.time.Clock()
@@ -29,21 +31,20 @@ if modo==Modo.EXPERTO:
 
     for p in range(PARTIDAS):
 
-        state, _ = env.reset()
+        state, info = env.reset()
 
-        for _ in range(1000):#100 acciones por partida
-            dibujar_frame(iniciar_ventana(), env.render())
-            action=jugar()
+        for _ in range(2000):#100 acciones por partida
+            action=env.get_human_action()
 
             if action != 0 or random.random() < PORCENTAJE_GUARDADO: #gaurdar solo algunas acciones que sean menores que 0
-                states.append(state.astype(np.float32) / 255.0)#normalizar estado de imagen
+                states.append(state)#normalizar estado de imagen
                 actions.append(action)
                 pass
             
             state, reward, terminated, truncated, info = env.step(action)
             if terminated or truncated:
                 break
-            clock.tick(10) #SIN ESTO VA A TODA LECHE
+            # clock.tick(10) #SIN ESTO VA A TODA LECHE
 
 
     print("GUARDANDO DATOS")
@@ -59,7 +60,7 @@ if modo==Modo.RED:
     movimientos = [0, 0, 0, 0, 0]
     for p in range(1):
         state, _ = env.reset()
-        for _ in range(1000):#100 acciones por partida
+        for _ in range(2000):#100 acciones por partida
             modelo.eval()
             with torch.no_grad():
                 st=state.astype(np.float32)/255
