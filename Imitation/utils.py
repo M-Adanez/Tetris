@@ -66,7 +66,7 @@ class Red2(nn.Module):
     def forward(self,board,piece,current,next_p,features):
         # board_c=self.convolucional(board)
         # piece_c=self.convolucional(piece)
-        imagenes = torch.cat([board, piece], dim=1)
+        # imagenes = torch.cat([board, piece], dim=1)
         imagenes = self.convolucional(torch.cat([board, piece], dim=1))
 
         # print(imagenes.shape)

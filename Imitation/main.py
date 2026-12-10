@@ -73,7 +73,7 @@ if modo==Modo.RED:
                 accion_red = int(torch.argmax(modelo(probs), dim=-1).item())
                 movimientos[accion_red] += 1
 
-            dibujar_frame(iniciar_ventana(), env.render())
+            # dibujar_frame(iniciar_ventana(), env.render())
             
             state, reward, terminated, truncated, info = env.step(accion_red)
             if terminated or truncated:
