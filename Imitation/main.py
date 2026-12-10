@@ -53,10 +53,11 @@ if modo==Modo.EXPERTO:
 
 if modo==Modo.RED:
     env.metadata["render_fps"]=200
-    if ENTRENAR_MODELO:=False:
+    if ENTRENAR_MODELO:=True:
         modelo=entrenar_modelo(modelo,states,actions,device)
         guardar_datos(modelo)
     else:
+        modelo=Red2().to(device)
         cargar_datos(modelo,device)
     movimientos = [0, 0, 0, 0, 0, 0, 0]
     for p in range(1):
