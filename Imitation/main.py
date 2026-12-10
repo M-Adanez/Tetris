@@ -53,7 +53,7 @@ if modo==Modo.EXPERTO:
 
 if modo==Modo.RED:
     env.metadata["render_fps"]=200
-    if ENTRENAR_MODELO:=True:
+    if ENTRENAR_MODELO:=False:
         modelo=entrenar_modelo(modelo,states,actions,device)
         guardar_datos(modelo)
     else:
